@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trust or Die</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="game-wrap">
+
+  {# ── Stats bar (always visible) ──────────────────────────────────────── #}
+  <div class="stats">
+    <span class="stat-day">ДЕНЬ <span class="val">{{ session.current_day }}</span> / 30</span>
+    <span>Капитал <span class="val">{{ session.player.capital }}</span></span>
+    <span>Репутация <span class="val">{{ session.player.reputation }}</span></span>
+    <span>Уровень <span class="val">{{ level_names[session.player.level] }}</span></span>
+  </div>
+
+  {# ══════════════════════════════════════════════════════════════════════ #}
+  {# STATE: END SCREEN (game_over + no pending result)                      #}
+  {# ══════════════════════════════════════════════════════════════════════ #}
+  {% if session.game_over and not session.pending_result %}
+
+  <div class="end-screen">
+    <div class="end-title">// ИГРА ОКОНЧЕНА //</div>
+    <div class="end-label">{{ endgame_label }}</div>
+    <div class="end-desc">{{ endgame_desc }}</div>
+
+    <div class="end-stats">
+      <div class="srow"><span>Капитал</span>         <span class="sval">{{ session.player.capital }}</span></div>
+      <div class="srow"><span>Репутация</span>        <span class="sval">{{ session.player.reputation }} / 100</span></div>
+      <div class="srow"><span>Уровень</span>          <span class="sval">{{ level_names[session.player.level] }}</span></div>
+      <div class="srow"><span>Дней прожито</span>     <span class="sval">{{ session.current_day }}</span></div>
+      <div class="srow"><span>Сделок сыграно</span>   <span class="sval">{{ session.history | length }}</span></div>
+    </div>
+
+    <form action="/new" method="get">
+      <button type="submit" class="btn btn-trust">ИГРАТЬ СНОВА</button>
+    </form>
+  </div>
+
+  {# ══════════════════════════════════════════════════════════════════════ #}
+  {# STATE: RESULT / BANKRUPTCY / UPGRADE (pending_result exists)          #}
+  {# ══════════════════════════════════════════════════════════════════════ #}
+  {% elif session.pending_result %}
+
+  <div class="result-wrap">
+
+    {# NPC name #}
+    <div class="npc-card" style="min-height:60px; margin-bottom:14px;">
+      <div class="npc-name">{{ session.active_npc.display_name }}</div>
+    </div>
+
+    {# System result headline #}
+    <div class="result-headline">{{ session.result_text }}</div>
+
+    {# Moves chips #}
+    <div class="moves-row">
+      <span class="move-chip {{ session.pending_result.player_move }}">
+        ТЫ: {{ "ДОВЕРИЛСЯ" if session.pending_result.player_move == "trust" else "ПРЕДАЛ" }}
+      </span>
+      <span class="move-chip {{ session.pending_result.npc_move }}">
+        ОН: {{ "ДОВЕРИЛСЯ" if session.pending_result.npc_move == "trust" else "ПРЕДАЛ" }}
+      </span>
+    </div>
+
+    {# Capital delta #}
+    {% set dc = session.pending_result.delta_capital %}
+    <div class="delta-capital {% if dc > 0 %}pos{% elif dc < 0 %}neg{% else %}zero{% endif %}">
+      {{ "+" if dc > 0 else "" }}{{ dc }}
+    </div>
+    {% set dr = session.pending_result.delta_reputation %}
+    <div class="delta-rep">
+      репутация {{ "+" if dr > 0 else "" }}{{ dr }}
+      &nbsp;|&nbsp; ставка x{{ session.pending_result.stake }}
+    </div>
+
+    {# NPC post-round justification #}
+    <div class="npc-quote">
+      &ldquo;{{ session.npc_post_phrase }}&rdquo;
+      <br><small style="color:#555">— {{ session.active_npc.display_name }}</small>
+    </div>
+
+    {# ── Special event panels ──────────────────────────────────────────── #}
+
+    {% if session.last_event == "bankruptcy" %}
+
+      {% if session.game_over %}
+        {# GAME OVER via level-1 bankruptcy #}
+        <div class="event-panel bankruptcy">
+          <strong>💀 БАНКРОТСТВО — КОНЕЦ</strong>
+          Минимальный уровень. Восстановление невозможно.<br>
+          Репутация -20. Это был &laquo;{{ level_names[session.player.level] }}&raquo;.
+        </div>
+        <form action="/continue" method="post">
+          <button type="submit" class="btn btn-betray">ПОКАЗАТЬ ИТОГИ</button>
+        </form>
+
+      {% else %}
+        {# Survivable bankruptcy #}
+        <div class="event-panel bankruptcy">
+          <strong>⚠️ БАНКРОТСТВО</strong>
+          Уровень понижен до «{{ level_names[session.player.level] }}».<br>
+          Репутация -20. Капитал восстановлен: {{ session.player.capital }}.
+        </div>
+        <form action="/continue" method="post">
+          <button type="submit" class="btn btn-betray">ПРОДОЛЖИТЬ</button>
+        </form>
+      {% endif %}
+
+    {% elif session.last_event == "upgrade_available" %}
+
+      <div class="event-panel upgrade">
+        <strong>🆙 ДОСТУПЕН АПГРЕЙД</strong>
+        {{ level_names[session.player.level] }} → {{ level_names[session.player.level + 1] }}<br>
+        Стоимость: {{ upgrade_cost }} капитала
+      </div>
+      <div class="upgrade-actions">
+        <form action="/upgrade" method="post" style="flex:1">
+          <input type="hidden" name="action" value="upgrade">
+          <button type="submit" class="btn btn-gold" style="width:100%">АПГРЕЙД</button>
+        </form>
+        <form action="/upgrade" method="post" style="flex:1">
+          <input type="hidden" name="action" value="skip">
+          <button type="submit" class="btn btn-dim" style="width:100%">ПРОПУСТИТЬ</button>
+        </form>
+      </div>
+
+    {% elif session.last_event == "end" %}
+
+      {# Last round of the game — show final transition button #}
+      <form action="/continue" method="post">
+        <button type="submit" class="btn btn-gold">ИТОГИ →</button>
+      </form>
+
+    {% else %}
+
+      {# Normal round — next day button #}
+      <form action="/continue" method="post">
+        <button type="submit" class="btn btn-info">СЛЕДУЮЩИЙ ДЕНЬ →</button>
+      </form>
+
+    {% endif %}
+
+  </div>
+
+  {# ══════════════════════════════════════════════════════════════════════ #}
+  {# STATE: GAME SCREEN (normal play)                                       #}
+  {# ══════════════════════════════════════════════════════════════════════ #}
+  {% else %}
+
+  <div class="npc-card">
+    <div class="npc-name">{{ session.active_npc.display_name }}</div>
+    <div class="npc-phrase">&ldquo;{{ session.active_npc_phrase }}&rdquo;</div>
+  </div>
+
+  <form action="/action" method="post">
+    <div class="actions">
+      <button type="submit" name="move" value="trust"  class="btn btn-trust">ДОВЕРЯЮ</button>
+      <button type="submit" name="move" value="betray" class="btn btn-betray">ПРЕДАЮ</button>
+    </div>
+  </form>
+
+  {% if session.upgrade_available %}
+  <div class="upgrade-hint">▲ АПГРЕЙД ДОСТУПЕН — сыграй раунд, чтобы получить предложение</div>
+  {% endif %}
+
+  {% endif %}
+  {# ══════════════════════════════════════════════════════════════════════ #}
+
+</div>
+</body>
+</html>

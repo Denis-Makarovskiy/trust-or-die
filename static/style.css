@@ -1,0 +1,224 @@
+/* Trust or Die — minimal dark theme */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg:      #0d0d0d;
+    --surface: #161616;
+    --border:  #2a2a2a;
+    --text:    #d4d4d4;
+    --dim:     #666;
+    --trust:   #3fb57a;
+    --betray:  #e05252;
+    --gold:    #c8a442;
+    --info:    #4a9fcf;
+}
+
+body {
+    font-family: 'Courier New', Courier, monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 10px 40px;
+}
+
+.game-wrap {
+    width: 100%;
+    max-width: 460px;
+}
+
+/* ── Stats bar ────────────────────────────────────────────────────────────── */
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 16px;
+    font-size: 12px;
+    color: var(--dim);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+}
+.stats .val { color: var(--text); font-weight: bold; }
+.stats .stat-day { grid-column: 1 / -1; font-size: 14px; color: var(--text); }
+
+/* ── NPC card ─────────────────────────────────────────────────────────────── */
+
+.npc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 22px 20px;
+    margin-bottom: 20px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.npc-name {
+    font-size: 22px;
+    font-weight: bold;
+    color: #fff;
+    letter-spacing: 1px;
+}
+.npc-phrase {
+    font-size: 14px;
+    color: #999;
+    font-style: italic;
+    line-height: 1.4;
+}
+
+/* ── Action buttons ───────────────────────────────────────────────────────── */
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+button, .btn {
+    flex: 1;
+    padding: 16px 10px;
+    font-size: 15px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border: 2px solid;
+    background: transparent;
+    transition: background 0.08s, color 0.08s;
+    text-transform: uppercase;
+}
+
+.btn-trust  { border-color: var(--trust);  color: var(--trust);  }
+.btn-betray { border-color: var(--betray); color: var(--betray); }
+.btn-gold   { border-color: var(--gold);   color: var(--gold);   }
+.btn-info   { border-color: var(--info);   color: var(--info);   }
+.btn-dim    { border-color: var(--border); color: var(--dim);    }
+
+.btn-trust:hover  { background: var(--trust);  color: #000; }
+.btn-betray:hover { background: var(--betray); color: #000; }
+.btn-gold:hover   { background: var(--gold);   color: #000; }
+.btn-info:hover   { background: var(--info);   color: #000; }
+.btn-dim:hover    { background: var(--border); color: var(--text); }
+
+/* ── Upgrade hint (during game screen) ───────────────────────────────────── */
+.upgrade-hint {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--gold);
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+/* ── Result screen ────────────────────────────────────────────────────────── */
+
+.result-wrap { margin-bottom: 4px; }
+
+.result-headline {
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+}
+
+.moves-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+.move-chip {
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    border: 1px solid;
+}
+.move-chip.trust  { border-color: var(--trust);  color: var(--trust);  }
+.move-chip.betray { border-color: var(--betray); color: var(--betray); }
+
+.delta-capital {
+    font-size: 36px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 6px;
+}
+.delta-capital.pos  { color: var(--trust);  }
+.delta-capital.neg  { color: var(--betray); }
+.delta-capital.zero { color: var(--dim);    }
+
+.delta-rep {
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+    margin-bottom: 18px;
+}
+
+.npc-quote {
+    background: var(--surface);
+    border-left: 3px solid var(--border);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #aaa;
+    font-style: italic;
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+/* ── Special event panels ─────────────────────────────────────────────────── */
+
+.event-panel {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    border: 1px solid;
+}
+.event-panel.bankruptcy { border-color: var(--betray); color: var(--betray); background: #1a0000; }
+.event-panel.upgrade    { border-color: var(--gold);   color: var(--gold);   background: #1a1500; }
+
+.event-panel strong { display: block; font-size: 15px; margin-bottom: 4px; letter-spacing: 1px; }
+
+/* ── Upgrade buttons row ──────────────────────────────────────────────────── */
+.upgrade-actions { display: flex; gap: 12px; }
+.upgrade-actions button { flex: 1; }
+
+/* ── End screen ───────────────────────────────────────────────────────────── */
+
+.end-screen { text-align: center; padding-top: 10px; }
+.end-title {
+    font-size: 13px;
+    color: var(--dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+.end-label {
+    font-size: 38px;
+    font-weight: bold;
+    color: #fff;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+}
+.end-desc {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 24px;
+    line-height: 1.6;
+}
+.end-stats {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    text-align: left;
+    margin-bottom: 24px;
+    font-size: 13px;
+    line-height: 2.2;
+}
+.end-stats .srow { display: flex; justify-content: space-between; }
+.end-stats .sval { color: #fff; font-weight: bold; }
