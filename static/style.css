@@ -1,224 +1,163 @@
-/* Trust or Die — minimal dark theme */
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Антихрупкость — тёмная тема, минимализм */
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-    --bg:      #0d0d0d;
-    --surface: #161616;
-    --border:  #2a2a2a;
-    --text:    #d4d4d4;
-    --dim:     #666;
-    --trust:   #3fb57a;
-    --betray:  #e05252;
-    --gold:    #c8a442;
-    --info:    #4a9fcf;
+  --bg: #0e1116;
+  --panel: #161b22;
+  --panel2: #1c232d;
+  --line: #263140;
+  --text: #dfe6ee;
+  --muted: #8592a3;
+  --green: #7CFFB2;
+  --amber: #ffd166;
+  --red: #ff5c5c;
 }
 
+html, body { height: 100%; }
 body {
-    font-family: 'Courier New', Courier, monospace;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 20px 10px 40px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
 }
 
-.game-wrap {
-    width: 100%;
-    max-width: 460px;
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ── HUD ─────────────────────────────────────────────────────────────────── */
+#hud {
+  display: flex; gap: 22px; align-items: center;
+  padding: 10px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
 }
+.hud-item { display: flex; flex-direction: column; gap: 3px; min-width: 60px; }
+.hud-item > span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.hud-item label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+#hud-day { font-size: 16px; font-weight: 700; }
 
-/* ── Stats bar ────────────────────────────────────────────────────────────── */
+.bar { width: 130px; height: 8px; background: #0a0d11; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+.bar-fill { height: 100%; width: 100%; background: var(--green); transition: width .2s linear; }
+.bar-fill.reserve { background: #b06ab3; }
 
-.stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px 16px;
-    font-size: 12px;
-    color: var(--dim);
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 12px;
-    margin-bottom: 24px;
+/* ── Баннер тревоги ──────────────────────────────────────────────────────── */
+#warn-banner {
+  display: none;
+  text-align: center;
+  padding: 7px;
+  background: linear-gradient(90deg, #3a1c1c, #4a1f1f, #3a1c1c);
+  color: #ffb3b3;
+  font-weight: 600;
+  letter-spacing: .3px;
+  border-bottom: 1px solid #5a2a2a;
+  animation: pulseWarn 1s ease-in-out infinite;
 }
-.stats .val { color: var(--text); font-weight: bold; }
-.stats .stat-day { grid-column: 1 / -1; font-size: 14px; color: var(--text); }
+@keyframes pulseWarn { 50% { opacity: .55; } }
 
-/* ── NPC card ─────────────────────────────────────────────────────────────── */
+/* ── Сцена ───────────────────────────────────────────────────────────────── */
+#stage { position: relative; flex: 1; min-height: 0; }
+#field { width: 100%; height: 100%; display: block; cursor: crosshair; }
 
-.npc-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 22px 20px;
-    margin-bottom: 20px;
-    min-height: 110px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+#log {
+  position: absolute; top: 12px; right: 12px;
+  width: 280px; display: flex; flex-direction: column; gap: 5px;
+  pointer-events: none;
 }
-.npc-name {
-    font-size: 22px;
-    font-weight: bold;
-    color: #fff;
-    letter-spacing: 1px;
+.log-line {
+  background: rgba(20,26,34,0.9);
+  border-left: 3px solid var(--muted);
+  padding: 6px 9px; border-radius: 4px; font-size: 12.5px;
+  animation: slideIn .2s ease;
 }
-.npc-phrase {
-    font-size: 14px;
-    color: #999;
-    font-style: italic;
-    line-height: 1.4;
+.log-line.good { border-color: var(--green); color: #cfffe4; }
+.log-line.bad  { border-color: var(--red); color: #ffd4d4; }
+.log-line.warn { border-color: var(--amber); color: #ffe9b8; }
+.log-line.info { border-color: #5a6b80; }
+@keyframes slideIn { from { transform: translateX(12px); opacity: 0; } }
+
+/* ── Панель узла ─────────────────────────────────────────────────────────── */
+#node-panel {
+  display: none;
+  position: absolute; bottom: 14px; left: 14px;
+  width: 250px; background: var(--panel2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 12px;
 }
-
-/* ── Action buttons ───────────────────────────────────────────────────────── */
-
-.actions {
-    display: flex;
-    gap: 12px;
-    margin-top: 8px;
+.np-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.np-row { color: var(--muted); font-size: 12.5px; margin-bottom: 3px; }
+.np-row .anti { color: var(--green); }
+.np-btn {
+  margin-top: 8px; width: 100%; padding: 8px; border: none; border-radius: 6px;
+  cursor: pointer; font-weight: 600; font-size: 13px;
 }
+.np-btn.on  { background: #3a2a2a; color: #ffb3b3; }
+.np-btn.off { background: #234a34; color: #b6ffce; }
 
-button, .btn {
-    flex: 1;
-    padding: 16px 10px;
-    font-size: 15px;
-    font-family: 'Courier New', monospace;
-    font-weight: bold;
-    letter-spacing: 2px;
-    cursor: pointer;
-    border: 2px solid;
-    background: transparent;
-    transition: background 0.08s, color 0.08s;
-    text-transform: uppercase;
+/* ── Управление ──────────────────────────────────────────────────────────── */
+#controls {
+  display: flex; gap: 26px; align-items: flex-start;
+  padding: 12px 18px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
 }
+.ctrl-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 8px; }
+.ctrl-title .hint { text-transform: none; letter-spacing: 0; }
+.hint { font-size: 11px; color: #5f6c7d; }
 
-.btn-trust  { border-color: var(--trust);  color: var(--trust);  }
-.btn-betray { border-color: var(--betray); color: var(--betray); }
-.btn-gold   { border-color: var(--gold);   color: var(--gold);   }
-.btn-info   { border-color: var(--info);   color: var(--info);   }
-.btn-dim    { border-color: var(--border); color: var(--dim);    }
-
-.btn-trust:hover  { background: var(--trust);  color: #000; }
-.btn-betray:hover { background: var(--betray); color: #000; }
-.btn-gold:hover   { background: var(--gold);   color: #000; }
-.btn-info:hover   { background: var(--info);   color: #000; }
-.btn-dim:hover    { background: var(--border); color: var(--text); }
-
-/* ── Upgrade hint (during game screen) ───────────────────────────────────── */
-.upgrade-hint {
-    margin-top: 14px;
-    font-size: 11px;
-    color: var(--gold);
-    text-align: center;
-    letter-spacing: 1px;
+#build-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.build-btn {
+  position: relative;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 8px;
+  width: 210px; text-align: left;
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 9px 11px; color: var(--text); cursor: pointer; transition: border-color .15s, transform .05s;
 }
+.build-btn:hover { border-color: #3a4b5f; }
+.build-btn.active { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; }
+.build-btn:active { transform: translateY(1px); }
+.build-btn .dot { width: 12px; height: 12px; border-radius: 50%; }
+.build-btn .bn { font-weight: 600; }
+.build-btn .bc { font-weight: 700; color: var(--amber); font-variant-numeric: tabular-nums; }
+.build-btn .bd { grid-column: 1 / -1; font-size: 11px; color: var(--muted); line-height: 1.3; }
 
-/* ── Result screen ────────────────────────────────────────────────────────── */
+.reserve-ctrl { min-width: 220px; }
+#reserve-slider { width: 220px; accent-color: #b06ab3; cursor: pointer; }
 
-.result-wrap { margin-bottom: 4px; }
-
-.result-headline {
-    font-size: 20px;
-    font-weight: bold;
-    color: #fff;
-    text-align: center;
-    margin-bottom: 16px;
-    letter-spacing: 1px;
+/* ── Оверлей / экраны ────────────────────────────────────────────────────── */
+#overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(8,10,14,0.92);
+  align-items: center; justify-content: center; padding: 20px; z-index: 50;
 }
-
-.moves-row {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    margin-bottom: 16px;
+.card {
+  max-width: 560px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 14px; padding: 34px; text-align: center;
 }
-.move-chip {
-    padding: 7px 14px;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    border: 1px solid;
+.card h1 { font-size: 34px; letter-spacing: .5px; margin-bottom: 4px; }
+.card h1.win  { color: var(--green); }
+.card h1.lose { color: var(--red); }
+.card .sub { color: var(--muted); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 20px; }
+.card .phil {
+  font-style: italic; color: #cdd7e2; font-size: 16px; line-height: 1.6;
+  border-left: 3px solid var(--green); padding-left: 14px; text-align: left; margin: 18px 0;
 }
-.move-chip.trust  { border-color: var(--trust);  color: var(--trust);  }
-.move-chip.betray { border-color: var(--betray); color: var(--betray); }
+.card .rules { text-align: left; color: #b9c4d1; margin: 16px 0; padding-left: 18px; }
+.card .rules li { margin-bottom: 7px; line-height: 1.4; }
+.card .rules b { color: var(--text); }
+.card .goal { color: var(--muted); margin: 14px 0 22px; }
+.card .goal b { color: var(--amber); }
 
-.delta-capital {
-    font-size: 36px;
-    font-weight: bold;
-    text-align: center;
-    margin-bottom: 6px;
+.big-btn {
+  background: var(--green); color: #08120c; border: none; border-radius: 8px;
+  padding: 12px 34px; font-size: 16px; font-weight: 700; cursor: pointer;
+  transition: transform .05s, filter .15s;
 }
-.delta-capital.pos  { color: var(--trust);  }
-.delta-capital.neg  { color: var(--betray); }
-.delta-capital.zero { color: var(--dim);    }
+.big-btn:hover { filter: brightness(1.08); }
+.big-btn:active { transform: translateY(1px); }
 
-.delta-rep {
-    text-align: center;
-    font-size: 12px;
-    color: var(--dim);
-    margin-bottom: 18px;
+@media (max-width: 640px) {
+  #hud { gap: 12px; }
+  .bar { width: 90px; }
+  .build-btn { width: 100%; }
+  #log { width: 200px; }
 }
-
-.npc-quote {
-    background: var(--surface);
-    border-left: 3px solid var(--border);
-    padding: 10px 14px;
-    font-size: 13px;
-    color: #aaa;
-    font-style: italic;
-    margin-bottom: 18px;
-    line-height: 1.5;
-}
-
-/* ── Special event panels ─────────────────────────────────────────────────── */
-
-.event-panel {
-    padding: 12px 14px;
-    margin-bottom: 18px;
-    font-size: 13px;
-    line-height: 1.6;
-    border: 1px solid;
-}
-.event-panel.bankruptcy { border-color: var(--betray); color: var(--betray); background: #1a0000; }
-.event-panel.upgrade    { border-color: var(--gold);   color: var(--gold);   background: #1a1500; }
-
-.event-panel strong { display: block; font-size: 15px; margin-bottom: 4px; letter-spacing: 1px; }
-
-/* ── Upgrade buttons row ──────────────────────────────────────────────────── */
-.upgrade-actions { display: flex; gap: 12px; }
-.upgrade-actions button { flex: 1; }
-
-/* ── End screen ───────────────────────────────────────────────────────────── */
-
-.end-screen { text-align: center; padding-top: 10px; }
-.end-title {
-    font-size: 13px;
-    color: var(--dim);
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-}
-.end-label {
-    font-size: 38px;
-    font-weight: bold;
-    color: #fff;
-    letter-spacing: 4px;
-    margin-bottom: 8px;
-}
-.end-desc {
-    font-size: 13px;
-    color: #888;
-    margin-bottom: 24px;
-    line-height: 1.6;
-}
-.end-stats {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 16px 20px;
-    text-align: left;
-    margin-bottom: 24px;
-    font-size: 13px;
-    line-height: 2.2;
-}
-.end-stats .srow { display: flex; justify-content: space-between; }
-.end-stats .sval { color: #fff; font-weight: bold; }

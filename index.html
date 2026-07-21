@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Антихрупкость — симулятор устойчивости</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Верхний HUD -->
+    <header id="hud">
+      <div class="hud-item"><span id="hud-day">День 0</span></div>
+      <div class="hud-item">
+        <label>Устойчивость</label>
+        <div class="bar"><div id="stability-bar" class="bar-fill"></div></div>
+        <span id="hud-stability">100</span>
+      </div>
+      <div class="hud-item">
+        <label>Резерв</label>
+        <div class="bar"><div id="reserve-bar" class="bar-fill reserve"></div></div>
+        <span id="hud-reserve">0</span>
+      </div>
+      <div class="hud-item"><label>Ресурс</label><span id="hud-res">0</span></div>
+      <div class="hud-item"><label>Баланс/день</label><span id="hud-income">0</span></div>
+      <div class="hud-item"><label>Пережито</label><span id="hud-events">0 / 8</span></div>
+    </header>
+
+    <div id="warn-banner"></div>
+
+    <!-- Игровое поле -->
+    <main id="stage">
+      <canvas id="field"></canvas>
+      <div id="log"></div>
+      <div id="node-panel"></div>
+    </main>
+
+    <!-- Нижняя панель управления -->
+    <footer id="controls">
+      <div class="ctrl-group">
+        <div class="ctrl-title">Построить <span class="hint">(клик по полю)</span></div>
+        <div id="build-buttons"></div>
+      </div>
+      <div class="ctrl-group reserve-ctrl">
+        <div class="ctrl-title">Доля дохода в резерв: <span id="reserve-rate-val">35%</span></div>
+        <input id="reserve-slider" type="range" min="0" max="100" value="35">
+        <div class="hint">Резерв — подушка. В кризис он сам гасит удар.</div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="overlay"></div>
+  <script src="static/game.js"></script>
+</body>
+</html>
